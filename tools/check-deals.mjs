@@ -3,7 +3,7 @@
  * Proves every deal in WINNABLE_SEEDS can be won.
  *
  *   node tools/check-deals.mjs                 check the game's own list
- *   node tools/check-deals.mjs --find 800001   print the first 20 good deals from that number up
+ *   node tools/check-deals.mjs --find 800047   print the first 20 good deals from that number up
  *
  * It deals with js/game.js itself, searches for a win with every card known,
  * then plays that win back through the game's own rules until isWon() says so.
@@ -137,6 +137,10 @@ function replay(seed, moves) {
     const pile = to === 'up' ? Game.getFoundationIndex(card.suit) : to;
     const allowed = to === 'up' ? Game.canPlaceOnFoundation(card, pile) : Game.canPlaceOnTableau(card, pile);
     if (!allowed) return false;
+    // The game checks these two while you drag: no face-down card, and only the last card goes up.
+    const source = from.location === 'tableau' ? Game.state.tableau[from.pileIndex] : null;
+    if (source && !source[from.index].faceUp) return false;
+    if (source && to === 'up' && from.index !== source.length - 1) return false;
     Game.moveCards(from, { location: to === 'up' ? 'foundation' : 'tableau', pileIndex: pile });
     Game.state.history.length = 0;
   }
@@ -151,7 +155,7 @@ const winnable = (seed) => {
 const find = process.argv.indexOf('--find');
 if (find > 0) {
   const good = [];
-  for (let seed = Number(process.argv[find + 1]); good.length < 20; seed++) if (winnable(seed)) good.push(seed);
+  for (let seed = Number(process.argv[find + 1]) || 800047; good.length < 20; seed++) if (winnable(seed)) good.push(seed);
   console.log(good.join(', '));
 } else {
   const bad = Game.WINNABLE_SEEDS.filter((seed) => !winnable(seed));
