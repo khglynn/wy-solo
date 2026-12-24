@@ -50,6 +50,7 @@ const WinAnimation = {
     document.addEventListener('keydown', (e) => {
       if (this.isRunning && (e.key === 'Escape' || e.key === ' ')) {
         e.preventDefault();
+        e.stopImmediatePropagation(); // or Escape would also close the box that follows
         this.stop();
       }
     });

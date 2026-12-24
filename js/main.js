@@ -106,7 +106,8 @@ const App = {
 
     // Set callback for when animation ends
     WinAnimation.onComplete = () => {
-      this.showWinModal();
+      // Unless the winning move was undone meanwhile
+      if (Game.isWon()) this.showWinModal();
     };
 
     setTimeout(() => {
