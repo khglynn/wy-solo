@@ -48,6 +48,10 @@ No frameworks. No dependencies. No build step. Just cards.
     Press H. Yellow indicators will guide you.
     The computer knows the optimal path.
 
+[■] SESSION PERSISTENCE
+    Close the terminal. Your table, score, clock and undo will wait.
+    Time away is not billed. Victories are not archived.
+
 [■] RESPONSIVE INTERFACE
     Functions on desktop terminals and mobile devices.
     Container-query aware for embedded deployment.
@@ -83,7 +87,7 @@ Push to main. Auto-deployment configured.
 ### Iframe Integration
 ```html
 <iframe
-  src="https://retro-solitare-4recordos.vercel.app"
+  src="https://wy-solo.vercel.app"
   width="700"
   height="500"
   style="border: none;"

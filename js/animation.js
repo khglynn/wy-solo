@@ -229,12 +229,11 @@ const WinAnimation = {
   },
 
   fadeOut() {
+    if (!this.isRunning) return;
+
     if (this.trails.length === 0) {
       setTimeout(() => {
-        this.isRunning = false;
-        this.canvas.classList.remove('active');
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        if (this.onComplete) this.onComplete();
+        if (this.isRunning) this.stop();
       }, 300);
       return;
     }
@@ -252,16 +251,7 @@ const WinAnimation = {
       return t.alpha > 0;
     });
 
-    if (this.trails.length > 0) {
-      requestAnimationFrame(() => this.fadeOut());
-    } else {
-      setTimeout(() => {
-        this.isRunning = false;
-        this.canvas.classList.remove('active');
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        if (this.onComplete) this.onComplete();
-      }, 300);
-    }
+    requestAnimationFrame(() => this.fadeOut());
   },
 
   drawCard(card, x, y, alpha = 1) {
