@@ -7,6 +7,7 @@ const App = {
   timerInterval: null,
   menuOpen: null,
   hintTimeout: null,
+  leftAt: null, // When the page last went out of sight, null while it's showing
 
   // Toggle states
   showTimer: true,
@@ -27,10 +28,11 @@ const App = {
     // Load settings from localStorage
     this.loadSettings();
 
-    // Start a new game
-    this.newGame();
+    // Pick up the game that was left, or start a new one
+    if (!this.loadGame()) this.newGame();
 
     // Set up event listeners
+    this.setupLeaving();
     this.setupMenus();
     this.setupModals();
     this.setupStockClick();
@@ -197,9 +199,12 @@ const App = {
     }
 
     if (this.showTimer) {
+      UI.updateTime();
       this.timerInterval = setInterval(() => {
         UI.updateTime();
       }, 1000);
+    } else {
+      document.getElementById('time').textContent = '--:--';
     }
   },
 
@@ -285,12 +290,7 @@ const App = {
         this.showTimer = !this.showTimer;
         this.saveSettings();
         this.updateMenuCheckmarks();
-        if (!this.showTimer) {
-          document.getElementById('time').textContent = '--:--';
-          if (this.timerInterval) clearInterval(this.timerInterval);
-        } else {
-          this.startTimer();
-        }
+        this.startTimer();
         break;
 
       case 'toggle-status':
@@ -436,6 +436,68 @@ const App = {
     } catch (e) {
       console.warn('Could not load settings:', e);
     }
+  },
+
+  /**
+   * Save the game to localStorage, so a reload comes back to the same table
+   */
+  saveGame() {
+    // Out of sight: it was saved on the way out, and another tab may have saved since
+    if (this.leftAt) return;
+
+    try {
+      if (Game.isWon()) {
+        localStorage.removeItem('solitaire-game');
+      } else {
+        const { startTime, ...state } = Game.state;
+        localStorage.setItem('solitaire-game', JSON.stringify({
+          ...state,
+          elapsed: Date.now() - startTime,
+        }));
+      }
+    } catch (e) {
+      // Some browsers refuse storage, above all to a framed page. Play on without it;
+      // loadSettings has already said so in the console.
+    }
+  },
+
+  /**
+   * Load the saved game from localStorage
+   * Returns false if there isn't one worth going back to
+   */
+  loadGame() {
+    try {
+      if (!Game.restore(JSON.parse(localStorage.getItem('solitaire-game')))) return false;
+    } catch (e) {
+      console.warn('Could not load the saved game:', e);
+      return false;
+    }
+
+    UI.render();
+    this.startTimer();
+    return true;
+  },
+
+  /**
+   * Save on the way out, and keep the time away off the clock
+   * Closing a tab, closing recordOS's window around the frame and switching apps
+   * on a phone each fire a different mix of these events
+   */
+  setupLeaving() {
+    const update = (e) => {
+      if (document.hidden || e?.type === 'pagehide') {
+        this.saveGame();
+        this.leftAt = this.leftAt || Date.now();
+      } else if (this.leftAt) {
+        Game.state.startTime += Date.now() - this.leftAt;
+        this.leftAt = null;
+      }
+    };
+
+    document.addEventListener('visibilitychange', update);
+    window.addEventListener('pagehide', update);
+    window.addEventListener('pageshow', update);
+    update(); // The page may have opened in a background tab
   },
 
   /**
