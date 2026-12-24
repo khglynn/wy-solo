@@ -101,12 +101,12 @@ const App = {
    * Trigger win animation and show modal after
    */
   triggerWin() {
-    // The time to beat is now, not when the cards stop bouncing
-    const elapsed = Game.getElapsedTime();
+    // Stop the clock
+    Game.state.endTime = Date.now();
 
     // Set callback for when animation ends
     WinAnimation.onComplete = () => {
-      this.showWinModal(elapsed);
+      this.showWinModal();
     };
 
     setTimeout(() => {
@@ -118,7 +118,8 @@ const App = {
   /**
    * Show win modal with stats
    */
-  showWinModal(elapsed) {
+  showWinModal() {
+    const elapsed = Game.getElapsedTime();
     const timeStr = Game.formatTime(elapsed);
     const statsEl = document.getElementById('win-stats');
 
@@ -494,8 +495,9 @@ const App = {
         this.saveGame();
         this.leftAt = this.leftAt || Date.now();
       } else if (this.leftAt) {
-        Game.state.startTime += Date.now() - this.leftAt;
+        if (!Game.isWon()) Game.state.startTime += Date.now() - this.leftAt;
         this.leftAt = null;
+        this.startTimer();
       }
     };
 

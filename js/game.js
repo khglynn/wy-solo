@@ -181,7 +181,8 @@ const Game = {
 
   /**
    * Pick a saved game back up, undo and all
-   * Returns false, changing nothing, if there isn't one or it no longer makes sense
+   * Returns false (or throws, like the check above) if there isn't one or it no longer
+   * makes sense, and changes nothing
    */
   restore(saved) {
     if (!saved || !Number.isFinite(saved.elapsed) || !this.isSoundTable(saved) ||
@@ -618,7 +619,8 @@ const Game = {
    */
   getElapsedTime() {
     if (!this.state || !this.state.startTime) return 0;
-    return Math.floor((Date.now() - this.state.startTime) / 1000);
+    const now = this.isWon() ? this.state.endTime : Date.now();
+    return Math.floor((now - this.state.startTime) / 1000);
   },
 
   /**
