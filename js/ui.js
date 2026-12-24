@@ -38,11 +38,6 @@ const UI = {
       this.elements.tableau[i] = document.getElementById(`tableau-${i}`);
     }
 
-    // Check if we're in an iframe
-    if (window.parent !== window) {
-      document.getElementById('game-window').classList.add('iframe-mode');
-    }
-
     // Re-render on resize (handles orientation changes)
     let resizeTimeout;
     window.addEventListener('resize', () => {
@@ -315,6 +310,9 @@ const UI = {
     this.renderFoundations();
     this.renderTableau();
     this.updateStats();
+
+    // Every change to the table ends in a render, so this is where it's kept
+    App.saveGame();
   },
 
   /**

@@ -157,6 +157,45 @@ const Game = {
   },
 
   /**
+   * Check that a saved table is one the game could really be on: the whole deck,
+   * once each, every pile the way play leaves it. Throws on anything stranger.
+   */
+  isSoundTable({ stock, waste, foundations, tableau, moves, score }) {
+    const cards = [stock, waste, ...foundations, ...tableau].flat();
+    const faceUp = card => card.faceUp === true;
+    const faceDown = card => card.faceUp === false;
+
+    return foundations.length === 4 && tableau.length === 7 &&
+      cards.length === 52 &&
+      this.createDeck().every(({ id, suit, rank }) =>
+        cards.some(card => card.id === id && card.suit === suit && card.rank === rank)) &&
+      stock.every(faceDown) &&
+      waste.every(faceUp) &&
+      foundations.every((pile, i) => pile.every((card, j) =>
+        faceUp(card) && card.suit === this.SUITS[i] && card.rank === j + 1)) &&
+      // Face-down cards lie under face-up ones, never on top
+      tableau.every(pile => pile.every((card, j) =>
+        faceUp(card) || (faceDown(card) && j < pile.length - 1 && (j === 0 || faceDown(pile[j - 1]))))) &&
+      Number.isFinite(moves) && Number.isFinite(score);
+  },
+
+  /**
+   * Pick a saved game back up, undo and all
+   * Returns false (or throws, like the check above) if there isn't one or it no longer
+   * makes sense, and changes nothing
+   */
+  restore(saved) {
+    if (!saved || !Number.isFinite(saved.elapsed) || !this.isSoundTable(saved) ||
+        !saved.history.every(step => this.isSoundTable(JSON.parse(step)))) return false;
+
+    const { elapsed, ...state } = saved;
+    // The clock carries on from where it was, without the time away
+    this.state = { ...state, startTime: Date.now() - elapsed };
+    this.currentSeed = state.seed;
+    return true;
+  },
+
+  /**
    * Save current state for undo
    */
   saveState() {
@@ -580,7 +619,8 @@ const Game = {
    */
   getElapsedTime() {
     if (!this.state || !this.state.startTime) return 0;
-    return Math.floor((Date.now() - this.state.startTime) / 1000);
+    const now = this.isWon() ? this.state.endTime : Date.now();
+    return Math.floor((now - this.state.startTime) / 1000);
   },
 
   /**

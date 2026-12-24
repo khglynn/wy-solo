@@ -193,7 +193,7 @@ const Drag = {
 
           // Check for win
           if (Game.isWon()) {
-            setTimeout(() => WinAnimation.start(), 100);
+            App.triggerWin();
           }
         }
       }
@@ -273,7 +273,7 @@ const Drag = {
 
         // Check for win
         if (Game.isWon()) {
-          setTimeout(() => WinAnimation.start(), 100);
+          App.triggerWin();
         }
       } else {
         // Flash card to indicate invalid
