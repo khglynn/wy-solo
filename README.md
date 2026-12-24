@@ -119,7 +119,9 @@ CARD RENDERING
 
 ### Winnable Seed System
 Linear Congruential Generator ensures reproducible shuffles.
-Seed list curated for guaranteed solvability.
+Every seed on the list has been played through to a win. Confirm with
+`node tools/check-deals.mjs` (half a minute; `--find 800047` prints more good ones).
+That covers draw one, the default. Draw three is harder and unproven.
 
 ## CREDITS
 
