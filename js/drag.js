@@ -6,7 +6,6 @@
 const Drag = {
   // State
   isDragging: false,
-  draggedCards: [],
   draggedCardElements: [],
   startX: 0,
   startY: 0,
@@ -40,6 +39,16 @@ const Drag = {
    * Handle pointer down
    */
   onPointerDown(e) {
+    if (e.button !== 0) return; // A right click is the browser's
+
+    // The stock turns here, on the press, and nowhere else. Turning it swaps the card
+    // under the finger for a new one, and some browsers then send that one a click too
+    if (e.target.closest('#stock')) {
+      const cardInHand = this.originalPositions.length > 0; // Held by another finger
+      if (!cardInHand && Game.drawFromStock()) UI.render();
+      return;
+    }
+
     const cardEl = e.target.closest('.card');
     if (!cardEl) return;
 
@@ -52,27 +61,8 @@ const Drag = {
     // Check if card is interactive
     const card = this.getCardFromLocation(location);
 
-    // Handle stock pile click directly (touchstart.preventDefault blocks click events)
-    if (location.location === 'stock') {
-      if (Game.drawFromStock()) {
-        UI.render();
-      }
-      return;
-    }
-
-    // Can't drag face-down cards (except to flip them)
-    if (!card.faceUp) {
-      // Check if it's the top face-down card that can be flipped
-      if (location.location === 'tableau') {
-        const pile = Game.state.tableau[location.pileIndex];
-        if (location.index === pile.length - 1) {
-          // This shouldn't happen - top cards should be face up
-          // But handle it just in case
-          return;
-        }
-      }
-      return;
-    }
+    // Can't drag face-down cards
+    if (!card.faceUp) return;
 
     // Can only drag from waste, foundation (top), or tableau (face-up)
     if (location.location === 'waste') {
