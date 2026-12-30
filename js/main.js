@@ -35,7 +35,6 @@ const App = {
     this.setupLeaving();
     this.setupMenus();
     this.setupModals();
-    this.setupStockClick();
     this.setupKeyboard();
 
     // Update menu checkmarks
@@ -506,39 +505,6 @@ const App = {
     window.addEventListener('pagehide', update);
     window.addEventListener('pageshow', update);
     update(); // The page may have opened in a background tab
-  },
-
-  /**
-   * Set up stock pile click handler
-   * Uses both click (desktop) and touchend (mobile) because
-   * drag.js calls touchstart.preventDefault() which blocks click on mobile
-   */
-  setupStockClick() {
-    const stock = document.getElementById('stock');
-
-    const handleStockTap = () => {
-      // Don't trigger if we're dragging
-      if (Drag.isDragging) return;
-
-      // Draw from stock
-      if (Game.drawFromStock()) {
-        UI.render();
-      }
-    };
-
-    // Desktop: click event
-    stock.addEventListener('click', handleStockTap);
-
-    // Mobile: touchend event (click is blocked by drag.js touchstart.preventDefault)
-    stock.addEventListener('touchend', (e) => {
-      // Only handle if touch ended on stock pile
-      const touch = e.changedTouches[0];
-      const element = document.elementFromPoint(touch.clientX, touch.clientY);
-      if (!stock.contains(element)) return;
-
-      e.preventDefault();
-      handleStockTap();
-    });
   },
 
   /**
