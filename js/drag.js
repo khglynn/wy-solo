@@ -39,7 +39,7 @@ const Drag = {
    * Handle pointer down
    */
   onPointerDown(e) {
-    if (e.button !== 0) return; // A right click is the browser's
+    if (e.button !== 0 || e.ctrlKey) return; // A right click, or a Mac's Control-click, is the browser's
 
     // The stock turns here, on the press, and nowhere else. Turning it swaps the card
     // under the finger for a new one, and some browsers then send that one a click too

@@ -128,7 +128,7 @@ function replay(seed, moves) {
   deal(seed);
   for (const [c, to] of moves) {
     const id = name(c);
-    for (let i = 0; Game.findCard(id).location === 'stock' || (Game.findCard(id).location === 'waste' && Game.getTopWasteCard().id !== id); i++) {
+    for (let i = 0; !Game.findCard(id) || (Game.findCard(id).location === 'waste' && Game.getTopWasteCard().id !== id); i++) {
       if (i > 60) return false;
       Game.drawFromStock();
     }
